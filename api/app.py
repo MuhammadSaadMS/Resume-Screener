@@ -6,17 +6,18 @@ from flask_cors import CORS
 from werkzeug.utils import secure_filename
 import numpy as np
 import joblib
+import lightgbm as lgb
+import re
 from loguru import logger
+from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# Add project root to path so imports work
+# Add project root to path
 project_root = Path(__file__).parent.parent
 sys.path.append(str(project_root))
 
-# Import your modules
-from models.trainer import ResumeScorer
-from models.embeddings import EmbeddingGenerator
-from utils.text_utils import extract_text_from_pdf, clean_text
+# Import PDF util only
+from utils.text_utils import extract_text_from_pdf
 
 app = Flask(__name__)
 CORS(app)
@@ -31,41 +32,56 @@ app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB limit
 scorer = None
 embedder = None
 scaler = None
-feature_names = []
 
+def clean_text(text):
+    text = str(text).lower()
+    return re.sub(r'[^\w\s]', '', text)
+
+@app.route('/', methods=['GET'])
+def index():
+    return "<h1>🚀 AI Resume Screener API is Running!</h1><p>Use POST /api/screen-resume to test.</p>"
+    
 def load_models():
-    global scorer, embedder, scaler, feature_names
+    global scorer, embedder, scaler
     logger.info("⏳ Loading Production Models...")
     
     try:
-        # 1. Load LightGBM
-        model_path = project_root / "models" / "saved_models" / "resume_scorer_lightgbm.txt"
-        scorer = ResumeScorer(model_type='lightgbm')
-        scorer.load_model(model_path)
+        MODELS_DIR = project_root / "models" / "saved_models"
         
-        # 2. Load Preprocessor (Scaler + Feature Names)
-        prep_path = project_root / "models" / "saved_models" / "preprocessor.pkl"
+        # 1. Load LightGBM
+        model_path = MODELS_DIR / "resume_scorer_lightgbm.txt"
+        if not model_path.exists():
+            raise FileNotFoundError(f"Model not found at {model_path}")
+            
+        scorer = lgb.Booster(model_file=str(model_path))
+        
+        # 2. Load Preprocessor
+        prep_path = MODELS_DIR / "preprocessor.pkl"
+        if not prep_path.exists():
+            raise FileNotFoundError(f"Preprocessor not found at {prep_path}")
+            
         state = joblib.load(prep_path)
         scaler = state['scaler']
-        feature_names = state.get('features', ['cosine_sim', 'resume_len', 'job_len'])
         
         # 3. Load Embedder
-        embedder = EmbeddingGenerator(use_sentence_transformers=True)
+        embedder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
         
         logger.success("✅ System Ready! Models loaded successfully.")
     except Exception as e:
         logger.error(f"❌ CRITICAL ERROR loading models: {e}")
-        logger.error("Did you run 'verify_local.py' successfully first?")
-        sys.exit(1)
 
 @app.route('/health', methods=['GET'])
 def health():
-    return jsonify({"status": "healthy", "mode": "Production (Feature Eng)"})
+    status = "healthy" if scorer else "degraded"
+    return jsonify({"status": status, "mode": "Production (Feature Eng)"})
 
 @app.route('/api/screen-resume', methods=['POST'])
 def screen_resume():
     try:
         # 1. Validation
+        if not scorer:
+            return jsonify({'error': 'Models not loaded.'}), 500
+            
         if 'resume_file' not in request.files:
             return jsonify({'error': 'No resume_file provided'}), 400
         if 'job_description' not in request.form:
@@ -89,38 +105,26 @@ def screen_resume():
                 with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
                     resume_text = f.read()
         finally:
-            # Clean up temp file immediately
             if filepath.exists(): filepath.unlink()
 
-        # 3. FEATURE ENGINEERING (The Magic Step)
-        # A. Clean
+        # 3. FEATURE ENGINEERING
         res_clean = clean_text(resume_text)
-        job_clean = clean_text(job_description)
+        job_clean = clean_text(job_desc)
         
-        # B. Embed
-        # Note: We pass lists to encode()
-        r_emb = embedder.encode([res_clean], show_progress=False)
-        j_emb = embedder.encode([job_clean], show_progress=False)
+        # FIX IS HERE: use show_progress_bar instead of show_progress
+        r_emb = embedder.encode([res_clean], show_progress_bar=False)
+        j_emb = embedder.encode([job_clean], show_progress_bar=False)
         
-        # C. Calculate Features [cosine_sim, resume_len, job_len]
-        # Must match training order exactly!
         sim = cosine_similarity(r_emb, j_emb)[0][0]
         r_len = len(res_clean)
         j_len = len(job_clean)
         
         features = np.array([[sim, r_len, j_len]])
-        
-        # D. Scale
         features_scaled = scaler.transform(features)
         
-        # E. Predict
         raw_score = scorer.predict(features_scaled)[0]
-        
-        # Handle 0-100 vs 0-1 scale automatically
-        final_score = raw_score / 100.0 if raw_score > 1.0 else raw_score
-        final_score = float(np.clip(final_score, 0, 1))
+        final_score = float(np.clip(raw_score, 0, 1))
 
-        # 4. Generate Response
         return jsonify({
             "match_score": final_score,
             "match_percentage": round(final_score * 100, 1),
