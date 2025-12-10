@@ -1,0 +1,88 @@
+.batch-screener {
+  width: 100%;
+}
+
+.selected-files {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.selected-files h4 {
+  margin-bottom: 0.75rem;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.selected-files ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.selected-files li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.selected-files li svg {
+  color: #2a5298;
+  flex-shrink: 0;
+}
+
+.selected-files li span {
+  flex: 1;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.selected-files li small {
+  color: #999;
+  font-size: 0.8rem;
+}
+
+.remove-btn {
+  background: #ff4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.remove-btn:hover {
+  background: #cc0000;
+  transform: scale(1.1);
+}
+
+.files-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: #4caf50;
+}
+
+.files-list svg {
+  color: #4caf50;
+}
+
+@media (max-width: 768px) {
+  .selected-files li {
+    flex-wrap: wrap;
+  }
+}

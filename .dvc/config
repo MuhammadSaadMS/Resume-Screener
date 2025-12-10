@@ -1,0 +1,4 @@
+[core]
+    remote = local_storage
+['remote "local_storage"']
+    url = D:\Desktop data\New folder (6)\ai-resume-screener\storage\dvc-storage

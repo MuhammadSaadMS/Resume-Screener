@@ -1,0 +1,11 @@
+# Airflow Requirements (Separate Installation)
+# Install this AFTER installing requirements-minimal.txt
+# Airflow has strict Flask version requirements
+
+# Orchestration (with compatible Flask version)
+apache-airflow==2.6.3
+apache-airflow-providers-google==10.2.0
+
+# Note: Airflow 2.6.3 requires Flask>=2.2,<2.3
+# This conflicts with MLflow's Flask requirements
+# Solution: Use separate environments or upgrade to Airflow 2.7+

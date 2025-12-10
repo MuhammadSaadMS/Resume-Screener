@@ -1,0 +1,92 @@
+/* 
+ * AI Resume Screener - Color Palette Variables
+ * Professional Blue-Teal Theme
+ * 
+ * Copy these CSS variables to use throughout your project
+ */
+
+:root {
+  /* Primary Brand Colors */
+  --primary-deep-blue: #1e3c72;
+  --primary-medium-blue: #2a5298;
+  --primary-light-blue: #7e8ba3;
+  
+  /* Background Gradients */
+  --gradient-main: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+  --gradient-button: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  --gradient-score: linear-gradient(135deg, #e8f1f8 0%, #c8dae8 100%);
+  
+  /* Interactive States */
+  --hover-blue: #2a5298;
+  --hover-light: rgba(30, 60, 114, 0.1);
+  --active-blue: #1e3c72;
+  --focus-blue: #2a5298;
+  
+  /* Dropzone Colors */
+  --dropzone-bg: #f8f9fa;
+  --dropzone-hover-bg: #e8f1f8;
+  --dropzone-hover-border: #2a5298;
+  --dropzone-active-bg: #d4e4f7;
+  --dropzone-active-border: #1e3c72;
+  
+  /* Functional Colors (Status) */
+  --success-green: #4caf50;
+  --success-light: #f1f8f4;
+  --warning-orange: #ff9800;
+  --error-red: #f44336;
+  --danger-red: #ff4444;
+  
+  /* Neutral Colors */
+  --white: #ffffff;
+  --light-gray: #f8f9fa;
+  --border-gray: #e0e0e0;
+  --text-dark: #333333;
+  --text-medium: #555555;
+  --text-light: #666666;
+  
+  /* Shadow Colors */
+  --shadow-blue: rgba(30, 60, 114, 0.4);
+  --shadow-blue-hover: rgba(30, 60, 114, 0.5);
+  --shadow-light: rgba(0, 0, 0, 0.1);
+  
+  /* Logo */
+  --logo-size-desktop: 80px;
+  --logo-size-mobile: 60px;
+}
+
+/* Usage Examples:
+
+Header Title:
+  color: var(--primary-deep-blue);
+
+Background:
+  background: var(--gradient-main);
+
+Button:
+  background: var(--gradient-button);
+  box-shadow: 0 4px 12px var(--shadow-blue);
+
+Button Hover:
+  box-shadow: 0 6px 16px var(--shadow-blue-hover);
+
+Tab Hover:
+  background: var(--hover-light);
+  color: var(--hover-blue);
+
+Input Focus:
+  border-color: var(--focus-blue);
+
+Dropzone Hover:
+  background: var(--dropzone-hover-bg);
+  border-color: var(--dropzone-hover-border);
+
+High Score:
+  color: var(--success-green);
+
+Medium Score:
+  color: var(--warning-orange);
+
+Low Score:
+  color: var(--error-red);
+
+*/
