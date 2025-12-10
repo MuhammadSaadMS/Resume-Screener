@@ -1,0 +1,5 @@
+outs:
+- md5: 5b166a381fb3b23b8389bb1678feece8
+  size: 1958725
+  hash: md5
+  path: resume_scorer_lightgbm.txt
